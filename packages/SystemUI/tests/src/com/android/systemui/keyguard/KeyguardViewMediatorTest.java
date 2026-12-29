@@ -1484,7 +1484,10 @@ public class KeyguardViewMediatorTest extends SysuiTestCase {
                 mSystemClock,
                 mDispatcher,
                 () -> mDreamingToLockscreenTransitionViewModel,
-                mSystemPropertiesHelper) {
+                mSystemPropertiesHelper,
+                () -> mock(WindowManagerLockscreenVisibilityManager.class),
+                mSelectedUserInteractor,
+                mKeyguardInteractor) {
                     @Override
                     void postAfterTraversal(Runnable runnable) {
                         if (mUsePostAfterTraversalRunnable) {
@@ -1492,10 +1495,8 @@ public class KeyguardViewMediatorTest extends SysuiTestCase {
                         } else {
                             super.postAfterTraversal(runnable);
                         }
-                    },
-                () -> mock(WindowManagerLockscreenVisibilityManager.class),
-                mSelectedUserInteractor,
-                mKeyguardInteractor);
+                    }
+                };
         mViewMediator.start();
     }
 
