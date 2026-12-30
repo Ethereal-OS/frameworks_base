@@ -48,6 +48,25 @@ public class OverlayManagerServiceImplRebootTests extends OverlayManagerServiceI
     public final Expect expect = Expect.create();
 
     @Test
+    public void disabledProductThemeBuildsIdmapOnFirstEnable() throws Exception {
+        final OverlayManagerServiceImpl impl = getImpl();
+        addPackage(target(TARGET), USER);
+        addPackage(overlay(OVERLAY, TARGET).asProductTheme("android.theme.customization.font"),
+                USER);
+        configureSystemOverlay(OVERLAY, ConfigState.MUTABLE_DISABLED, 0);
+        impl.updateOverlaysForUser(USER);
+        final String path = impl.getOverlayInfo(IDENTIFIER, USER).baseCodePath;
+        assertState(OverlayInfo.STATE_DISABLED, IDENTIFIER, USER);
+        assertThat(getIdmapd().getIdmap(path)).isNull();
+
+        impl.setEnabled(IDENTIFIER, true, USER);
+        assertState(OverlayInfo.STATE_ENABLED, IDENTIFIER, USER);
+        assertThat(getIdmapd().getIdmap(path)).isNotNull();
+        impl.updateOverlaysForUser(USER);
+        assertState(OverlayInfo.STATE_ENABLED, IDENTIFIER, USER);
+    }
+
+    @Test
     public void alwaysInitializeAllPackages() {
         final OverlayManagerServiceImpl impl = getImpl();
         final String otherTarget = "some.other.target";

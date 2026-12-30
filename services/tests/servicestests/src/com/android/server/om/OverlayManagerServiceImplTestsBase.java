@@ -289,6 +289,13 @@ class OverlayManagerServiceImplTestsBase {
             private String targetPackage;
             private String certificate = "[default]";
             private String partition;
+            private String category;
+
+            PackageBuilder asProductTheme(String themeCategory) {
+                partition = "/product";
+                category = themeCategory;
+                return this;
+            }
             private int version = 0;
             private ArrayList<String> overlayableNames = new ArrayList<>();
             private String targetOverlayableName;
@@ -332,6 +339,7 @@ class OverlayManagerServiceImplTestsBase {
                 final String apkPath = String.format("%s/%s/base.apk", path, packageName);
                 final Package newPackage = new Package(packageName, targetPackage,
                         targetOverlayableName, version, apkPath, certificate);
+                newPackage.category = category;
                 newPackage.overlayableNames.addAll(overlayableNames);
                 return newPackage;
             }
@@ -343,6 +351,7 @@ class OverlayManagerServiceImplTestsBase {
             final String targetOverlayableName;
             final int versionCode;
             final String apkPath;
+            private String category;
             final String certificate;
             final ArrayList<String> overlayableNames = new ArrayList<>();
             private final ArraySet<Integer> installedUserIds = new ArraySet<>();
@@ -368,12 +377,14 @@ class OverlayManagerServiceImplTestsBase {
                 when(pkg.getLongVersionCode()).thenReturn((long) versionCode);
                 when(pkg.getOverlayTarget()).thenReturn(targetPackageName);
                 when(pkg.getOverlayTargetOverlayableName()).thenReturn(targetOverlayableName);
-                when(pkg.getOverlayCategory()).thenReturn("Fake-category-" + targetPackageName);
+                when(pkg.getOverlayCategory()).thenReturn(category != null
+                        ? category : "Fake-category-" + targetPackageName);
                 var baseSplit = mock(AndroidPackageSplit.class);
                 when(baseSplit.getPath()).thenReturn(apkPath);
                 when(pkg.getSplits()).thenReturn(List.of(baseSplit));
 
                 var pkgState = Mockito.mock(PackageState.class);
+                when(pkgState.isProduct()).thenReturn(apkPath.startsWith("/product/"));
                 when(pkgState.getPackageName()).thenReturn(packageName);
                 when(pkgState.getAndroidPackage()).thenReturn(pkg);
                 return pkgState;

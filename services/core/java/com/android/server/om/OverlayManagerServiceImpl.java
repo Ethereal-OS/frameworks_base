@@ -820,6 +820,17 @@ final class OverlayManagerServiceImpl {
         // Immutable RROs targeting to "android", ie framework-res.apk, are handled by native
         // layers.
         final OverlayInfo updatedOverlayInfo = mSettings.getOverlayInfo(overlay, userId);
+        // Product themes are selectable even before their first idmap is built.
+        // Use the requested state, since the published state lags during setEnabled().
+        if (flags == 0 && targetPackage != null && updatedOverlayInfo.isMutable
+                && !updatedOverlayInfo.isFabricated && overlayPackageState.isProduct()
+                && updatedOverlayInfo.category != null
+                && updatedOverlayInfo.category.startsWith("android.theme.customization.")
+                && !mSettings.getEnabled(overlay, userId)) {
+            modified |= mSettings.setState(overlay, userId, STATE_DISABLED);
+            return modified;
+        }
+
         @IdmapManager.IdmapStatus int idmapStatus = IDMAP_NOT_EXIST;
         if (targetPackage != null && !("android".equals(info.getTargetPackageName())
                 && !isPackageConfiguredMutable(overlayPackage))) {
