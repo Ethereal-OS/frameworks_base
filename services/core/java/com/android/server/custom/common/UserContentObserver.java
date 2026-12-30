@@ -16,11 +16,10 @@
 package com.android.server.custom.common;
 
 import android.app.ActivityManagerNative;
-import android.app.IUserSwitchObserver;
+import android.app.UserSwitchObserver;
 import android.database.ContentObserver;
 import android.net.Uri;
 import android.os.Handler;
-import android.os.IRemoteCallback;
 import android.os.RemoteException;
 import android.util.Log;
 
@@ -32,22 +31,10 @@ public abstract class UserContentObserver extends ContentObserver {
 
     private Runnable mUpdateRunnable;
 
-    private IUserSwitchObserver mUserSwitchObserver = new IUserSwitchObserver.Stub() {
+    private final UserSwitchObserver mUserSwitchObserver = new UserSwitchObserver() {
         @Override
-        public void onBeforeUserSwitching(int newUserId) {
-        }
-        @Override
-        public void onUserSwitching(int newUserId, IRemoteCallback reply) {
-        }
-        @Override
-        public void onUserSwitchComplete(int newUserId) throws RemoteException {
+        public void onUserSwitchComplete(int newUserId) {
             mHandler.post(mUpdateRunnable);
-        }
-        @Override
-        public void onForegroundProfileSwitch(int newProfileId) {
-        }
-        @Override
-        public void onLockedBootComplete(int newUserId) {
         }
     };
 
